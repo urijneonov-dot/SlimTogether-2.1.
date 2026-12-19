@@ -16,8 +16,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      
       - name: Extract project ZIP
-        run: unzip -o SlimTogether-2.1.1-International-Full-Project.zip -d .
+        run: unzip -o SlimTogether-2.1.1-International-Updated-Project.zip -d .
+        
+        
 
       - name: Set up JDK
         uses: actions/setup-java@v4
