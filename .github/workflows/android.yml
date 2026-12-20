@@ -16,8 +16,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      
-            - name: Extract project ZIP
+      - name: Extract project ZIP
         run: unzip -o SlimTogether-2.1.1-International-Updated-Project.zip -d .
          
         
