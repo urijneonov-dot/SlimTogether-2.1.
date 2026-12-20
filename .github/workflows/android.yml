@@ -18,7 +18,8 @@ jobs:
 
       
       - name: Extract project ZIP
-        run: unzip -o SlimTogether-2.1.1-International-Fixed-Project.zip -d .
+        
+run: unzip -o SlimTogether-2.1.1-International-Updated-Project.zip -d .
         
         
 
