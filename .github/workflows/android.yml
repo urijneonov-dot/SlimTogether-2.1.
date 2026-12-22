@@ -1,10 +1,10 @@
-name: SlimTogether 2.1.1 Android APK
+name: SlimTogether 2.1.2 Android APK
 
 on:
   push:
     branches: [main]
     paths:
-      - "SlimTogether-2.1.1-International-Checked-Project.zip"
+      - "SlimTogether-2.1.2-International-Updated-Project.zip"
       - ".github/workflows/android.yml"
   workflow_dispatch:
 
@@ -15,15 +15,14 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Extract Android project
         run: |
-          test -f SlimTogether-2.1.1-International-Checked-Project.zip
-          rm -rf project
+          test -f SlimTogether-2.1.2-International-Updated-Project.zip
           mkdir -p project
-          unzip -o SlimTogether-2.1.1-International-Checked-Project.zip -d project
+          unzip -q SlimTogether-2.1.2-International-Updated-Project.zip -d project
           test -f project/settings.gradle
           test -f project/app/build.gradle
           test -f project/app/src/main/java/com/slimtogether/app/MainActivity.java
@@ -37,20 +36,20 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Install Android SDK components
+      - name: Install Android SDK packages
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Set up Gradle
+      - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
-      - name: Build APK
+      - name: Build debug APK
         run: gradle --no-daemon -p project assembleDebug
 
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SlimTogether-2.1.1-APK
+          name: SlimTogether-2.1.2-APK
           path: project/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
