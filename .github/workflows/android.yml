@@ -19,24 +19,41 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
-
-      - name: Unzip project
-        run: |
-          mkdir project
-          unzip SlimTogether-2.1.4-International-Visual-Upgrade.zip -d project
-          find project -name settings.gradle -o -name settings.gradle.kts
+          java-version: '17'
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android SDK 35
+      - name: Accept SDK licenses
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          yes | sdkmanager --licenses || true
+
+      - name: Install Android SDK
+        run: |
+          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Unzip project
+        run: |
+          mkdir -p project
+          unzip -o SlimTogether-2.1.4-International-Visual-Upgrade.zip -d project
+
+      - name: Find Gradle project
+        run: |
+          GRADLEW=$(find "$GITHUB_WORKSPACE/project" -type f -name gradlew -print -quit)
+
+          if [ -z "$GRADLEW" ]; then
+            echo "ERROR: gradlew not found in ZIP"
+            find project -maxdepth 4 -type f
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$GRADLEW")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Found project: $PROJECT_DIR"
 
       - name: Build APK
         run: |
-          cd project
+          cd "$PROJECT_DIR"
           chmod +x gradlew
           ./gradlew assembleDebug
 
