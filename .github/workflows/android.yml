@@ -1,12 +1,13 @@
-name: SlimTogether 2.1.5 Android APK
+name: SlimTogether 2.2 International APK
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "SlimTogether-2.1.5-International-Complete-Update.zip"
-      - ".github/workflows/android.yml"
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "SlimTogether-2.2-International-Complete-Project.zip"
+      - ".github/workflows/android.yml"
 
 permissions:
   contents: read
@@ -14,18 +15,18 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Extract Android project
         run: |
-          test -f SlimTogether-2.1.5-International-Complete-Update.zip
+          test -f SlimTogether-2.2-International-Complete-Project.zip
           mkdir -p project
-          unzip -q SlimTogether-2.1.5-International-Complete-Update.zip -d project
+          unzip -q SlimTogether-2.2-International-Complete-Project.zip -d project
           test -f project/settings.gradle
           test -f project/app/build.gradle
-          test -f project/app/src/main/java/com/slimtogether/app/MainActivity.java
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -36,7 +37,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Install Android SDK packages
+      - name: Install Android SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle 8.9
@@ -44,12 +45,12 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Build debug APK
+      - name: Build APK
         run: gradle --no-daemon -p project assembleDebug
 
-      - name: Upload APK artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: SlimTogether-2.1.5-APK
+          name: SlimTogether-2.2-APK
           path: project/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
