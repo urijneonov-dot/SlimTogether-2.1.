@@ -1,12 +1,12 @@
 name: SlimTogether 2.2.3 Android APK
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - "SlimTogether-2.2.3-International-Complete-Project.zip"
+      - "SlimTogether-2.2.3-International-Complete-Project-FIXED.zip"
       - ".github/workflows/android.yml"
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,11 +18,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract Android project
+      - name: Extract project
         run: |
-          test -f SlimTogether-2.2.3-International-Complete-Project.zip
-          mkdir -p project
-          unzip -q SlimTogether-2.2.3-International-Complete-Project.zip -d project
+          test -f SlimTogether-2.2.3-International-Complete-Project-FIXED.zip
+          mkdir project
+          unzip -q SlimTogether-2.2.3-International-Complete-Project-FIXED.zip -d project
           test -f project/settings.gradle
           test -f project/app/build.gradle
           test -f project/app/src/main/java/com/slimtogether/app/MainActivity.java
@@ -47,7 +47,7 @@ jobs:
       - name: Build debug APK
         run: gradle --no-daemon -p project assembleDebug
 
-      - name: Upload APK artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: SlimTogether-2.2.3-APK
