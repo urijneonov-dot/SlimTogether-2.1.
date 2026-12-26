@@ -30,7 +30,6 @@ jobs:
         run: |
           set -euo pipefail
           ZIP="SlimTogether-2.2.8-International-Complete-Project-UPDATED.zip"
-          ls -lah
           test -f "$ZIP"
           unzip -t "$ZIP"
           mkdir -p project
@@ -44,13 +43,14 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-          cache: gradle
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
-      - name: Install SDK
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
