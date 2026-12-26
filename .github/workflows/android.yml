@@ -6,7 +6,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "SlimTogether-2.2.8-International-Complete-Project.zip"
+      - "SlimTogether-2.2.8-International-Complete-Project-UPDATED.zip"
       - ".github/workflows/android.yml"
 
 permissions:
@@ -29,9 +29,12 @@ jobs:
       - name: Extract project
         run: |
           set -euo pipefail
-          unzip -t SlimTogether-2.2.8-International-Complete-Project.zip
+          ZIP="SlimTogether-2.2.8-International-Complete-Project-UPDATED.zip"
+          ls -lah
+          test -f "$ZIP"
+          unzip -t "$ZIP"
           mkdir -p project
-          unzip -q SlimTogether-2.2.8-International-Complete-Project.zip -d project
+          unzip -q "$ZIP" -d project
           test -s project/settings.gradle
           test -s project/app/build.gradle
           test -s project/app/src/main/AndroidManifest.xml
@@ -44,7 +47,7 @@ jobs:
           cache: gradle
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
+        uses: android-actions/setup-android@v3
 
       - name: Install SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
