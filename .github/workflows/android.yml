@@ -1,80 +1,54 @@
-name: SlimTogether 2.2.6 Android Build
+
+name: SlimTogether 2.2.7 Android Build
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - "SlimTogether-2.2.6-International-Complete-Project.zip"
+      - "SlimTogether-2.2.7-International-Complete-Project.zip"
       - ".github/workflows/android.yml"
 
 permissions:
   contents: read
 
 concurrency:
-  group: slimtogether-android-${{ github.ref }}
+  group: slimtogether-2-2-7
   cancel-in-progress: true
 
 jobs:
   build:
-    name: Build and package APK
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
 
-      - name: Validate and extract source archive
-        shell: bash
-        run: |
-          set -euo pipefail
-          ARCHIVE="SlimTogether-2.2.6-International-Complete-Project.zip"
-          test -s "$ARCHIVE"
-          unzip -t "$ARCHIVE"
-          rm -rf project
-          mkdir -p project
-          unzip -q "$ARCHIVE" -d project
-          test -s project/settings.gradle
-          test -s project/build.gradle
-          test -s project/app/build.gradle
-          test -s project/app/src/main/AndroidManifest.xml
-          test -s project/app/src/main/java/com/slimtogether/app/MainActivity.java
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-          cache: gradle
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
+        uses: android-actions/setup-android@v3
 
-      - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-
-      - name: Set up Gradle 8.9
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.9"
 
-      - name: Build debug APK
-        run: gradle --no-daemon -p project clean assembleDebug
-
-      - name: Verify APK output
-        shell: bash
+      - name: Extract project ZIP
         run: |
-          set -euo pipefail
-          APK="project/app/build/outputs/apk/debug/app-debug.apk"
-          test -s "$APK"
-          mkdir -p release
-          cp "$APK" release/SlimTogether-2.2.6-International-debug.apk
-          ls -lh release/SlimTogether-2.2.6-International-debug.apk
+          unzip -q SlimTogether-2.2.7-International-Complete-Project.zip -d project
 
-      - name: Upload installable APK
+      - name: Build APK
+        working-directory: project
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: SlimTogether-2.2.6-APK
-          path: release/SlimTogether-2.2.6-International-debug.apk
+          name: SlimTogether-2.2.7-APK
+          path: project/**/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-          retention-days: 14
