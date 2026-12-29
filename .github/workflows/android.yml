@@ -1,11 +1,11 @@
-name: SlimTogether 2.3.2 Transformation Build
+name: SlimTogether 2.3.2 Lotus Visual Fix Build
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - "SlimTogether-2.3.2-International-Transformation-Complete-Project.zip"
+      - "SlimTogether-2.3.2-Lotus-Visual-Fix-Project.zip"
       - ".github/workflows/android.yml"
 
 permissions:
@@ -29,9 +29,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ZIP_FILE="$(find . -maxdepth 1 -type f -iname '*2.3.2*Transformation*Project*.zip' -print -quit)"
-          if [ -z "$ZIP_FILE" ]; then
-            echo "::error::SlimTogether 2.3.2 project ZIP was not found in the repository root."
+          ZIP_FILE="SlimTogether-2.3.2-Lotus-Visual-Fix-Project.zip"
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "::error::Project ZIP was not found in the repository root: $ZIP_FILE"
             find . -maxdepth 1 -type f -iname '*.zip' -print
             exit 1
           fi
@@ -79,12 +79,12 @@ jobs:
             exit 1
           fi
           mkdir -p release
-          cp "$APK" release/SlimTogether-2.3.2-Transformation-debug.apk
+          cp "$APK" release/SlimTogether-2.3.2-Lotus-Visual-Fix-debug.apk
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
-          name: SlimTogether-2.3.2-APK
-          path: release/SlimTogether-2.3.2-Transformation-debug.apk
+          name: SlimTogether-2.3.2-Lotus-Visual-Fix-APK
+          path: release/SlimTogether-2.3.2-Lotus-Visual-Fix-debug.apk
           if-no-files-found: error
           retention-days: 14
