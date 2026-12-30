@@ -1,4 +1,4 @@
-name: SlimTogether 2.3.8 Lotus Sunrise Build
+name: SlimTogether 2.3.9 Lotus Sunrise Build
 
 on:
   workflow_dispatch:
@@ -20,7 +20,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ZIP="SlimTogether-2.3.8-Lotus-Sunrise-Project.zip"
+          ZIP="SlimTogether-2.3.9-Lotus-Sunrise-Project.zip"
           test -f "$ZIP" || { echo "ERROR: $ZIP is missing from repository root"; exit 1; }
           mkdir -p project
           unzip -q "$ZIP" -d project
@@ -60,14 +60,14 @@ jobs:
           test -s "$APK"
           AAPT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}/build-tools/35.0.0/aapt"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep -F "versionCode='46'"
-          echo "$BADGING" | grep -F "versionName='2.3.8'"
+          echo "$BADGING" | grep -F "versionCode='47'"
+          echo "$BADGING" | grep -F "versionName='2.3.9'"
           echo "$BADGING" | grep -F "name='com.slimtogether.app'"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: SlimTogether-2.3.8-Lotus-Sunrise-APK-v46
+          name: SlimTogether-2.3.9-Lotus-Sunrise-APK-v47
           path: project/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
