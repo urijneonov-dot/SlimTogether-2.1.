@@ -1,5 +1,5 @@
 
-name: SlimTogether 2.3.5 Lotus Sunrise
+name: SlimTogether 2.3.6 Lotus Sunrise
 
 on:
   workflow_dispatch:
@@ -20,7 +20,7 @@ jobs:
 
       - name: Extract project ZIP
         run: |
-          ZIP="SlimTogether-2.3.5-Lotus-Sunrise-Project.zip"
+          ZIP="SlimTogether-2.3.6-Lotus-Sunrise-Project.zip"
           test -f "$ZIP" || {
             echo "Project ZIP not found: $ZIP"
             exit 1
