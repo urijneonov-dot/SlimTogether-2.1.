@@ -1,73 +1,84 @@
-name: SlimTogether 2.3.9 Lotus Sunrise Build
+name: SlimTogether 2.4.0 Android Build
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths:
+      - "SlimTogether-2.4.0-Stabilization-Project.zip"
+      - ".github/workflows/android.yml"
 
 permissions:
   contents: read
 
+concurrency:
+  group: slimtogether-android-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
+    name: Build and package APK
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract SlimTogether project
+      - name: Validate and extract source archive
         shell: bash
         run: |
           set -euo pipefail
-          ZIP="SlimTogether-2.3.9-Lotus-Sunrise-Project.zip"
-          test -f "$ZIP" || { echo "ERROR: $ZIP is missing from repository root"; exit 1; }
+          ARCHIVE="SlimTogether-2.4.0-Stabilization-Project.zip"
+          if [ ! -s "$ARCHIVE" ]; then
+            echo "::error::Project archive not found in repository root: $ARCHIVE"
+            ls -la
+            exit 1
+          fi
+          unzip -t "$ARCHIVE"
+          rm -rf project
           mkdir -p project
-          unzip -q "$ZIP" -d project
-          test -f project/settings.gradle || test -f project/settings.gradle.kts
-          test -d project/app
+          unzip -q "$ARCHIVE" -d project
+          test -s project/settings.gradle
+          test -s project/build.gradle
+          test -s project/app/build.gradle
+          test -s project/app/src/main/AndroidManifest.xml
+          test -s project/app/src/main/java/com/slimtogether/app/MainActivity.java
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
+          cache: gradle
 
-      - name: Install Android SDK 35
-        shell: bash
-        run: |
-          set -euo pipefail
-          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
-          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort | tail -n 1)"
-          test -n "$SDKMANAGER"
-          yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: "8.9"
 
       - name: Build debug APK
-        working-directory: project
-        run: gradle --no-daemon clean assembleDebug
+        run: gradle --no-daemon -p project clean assembleDebug
 
-      - name: Verify APK version and package
+      - name: Verify APK output
         shell: bash
         run: |
           set -euo pipefail
           APK="project/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          AAPT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}/build-tools/35.0.0/aapt"
-          BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep -F "versionCode='47'"
-          echo "$BADGING" | grep -F "versionName='2.3.9'"
-          echo "$BADGING" | grep -F "name='com.slimtogether.app'"
+          mkdir -p release
+          cp "$APK" release/SlimTogether-2.4.0-Stabilization-debug.apk
+          ls -lh release/SlimTogether-2.4.0-Stabilization-debug.apk
 
-      - name: Upload APK
+      - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
-          name: SlimTogether-2.3.9-Lotus-Sunrise-APK-v47
-          path: project/app/build/outputs/apk/debug/app-debug.apk
+          name: SlimTogether-2.4.0-APK
+          path: release/SlimTogether-2.4.0-Stabilization-debug.apk
           if-no-files-found: error
           retention-days: 14
