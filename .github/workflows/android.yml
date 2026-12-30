@@ -1,11 +1,11 @@
-name: SlimTogether 2.4.1 Android Build
+name: SlimTogether 2.4.2 Android Build
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - "SlimTogether-2.4.1-Visual-Refinement-Project.zip"
+      - "SlimTogether-2.4.2-Visual-Refinement-Project.zip"
       - ".github/workflows/android.yml"
 
 permissions:
@@ -28,7 +28,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ARCHIVE="SlimTogether-2.4.1-Visual-Refinement-Project.zip"
+          ARCHIVE="SlimTogether-2.4.2-Visual-Refinement-Project.zip"
           if [ ! -s "$ARCHIVE" ]; then
             echo "::error::Project archive not found in repository root: $ARCHIVE"
             ls -la
@@ -72,13 +72,13 @@ jobs:
           APK="project/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           mkdir -p release
-          cp "$APK" release/SlimTogether-2.4.1-Visual-Refinement-debug.apk
-          ls -lh release/SlimTogether-2.4.1-Visual-Refinement-debug.apk
+          cp "$APK" release/SlimTogether-2.4.2-Visual-Refinement-debug.apk
+          ls -lh release/SlimTogether-2.4.2-Visual-Refinement-debug.apk
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
-          name: SlimTogether-2.4.1-APK
-          path: release/SlimTogether-2.4.1-Visual-Refinement-debug.apk
+          name: SlimTogether-2.4.2-APK
+          path: release/SlimTogether-2.4.2-Visual-Refinement-debug.apk
           if-no-files-found: error
           retention-days: 14
