@@ -1,5 +1,5 @@
 
-name: SlimTogether 2.3.4 Lotus Sunrise Build
+name: SlimTogether 2.3.4 Lotus Sunrise
 
 on:
   workflow_dispatch:
@@ -18,10 +18,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Check project
+      - name: Extract project ZIP
         run: |
-          test -f settings.gradle || test -f settings.gradle.kts
-          test -d app
+          ZIP="SlimTogether-2.3.4-Lotus-Sunrise-Project.zip"
+          test -f "$ZIP" || {
+            echo "Project ZIP not found: $ZIP"
+            exit 1
+          }
+          mkdir -p project
+          unzip -q "$ZIP" -d project
+          test -f project/settings.gradle
+          test -d project/app
 
       - name: Set up JDK 17
         uses: actions/setup-java@v5
@@ -36,20 +43,19 @@ jobs:
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Set up Gradle 8.9
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
       - name: Build APK
+        working-directory: project
         run: gradle --no-daemon clean assembleDebug
-
-      - name: Verify APK
-        run: test -s app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: SlimTogether-2.3.4-Lotus-Sunrise-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: SlimTogether-2.3.4-APK
+          path: project/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
           retention-days: 14
