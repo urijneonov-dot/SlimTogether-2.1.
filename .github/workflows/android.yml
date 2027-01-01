@@ -1,16 +1,18 @@
-name: SlimTogether 2.4.11 Android Build
+
+name: SlimTogether 2.4.12 Android Build
 
 on:
   workflow_dispatch:
   push:
-    paths:
-      - '**'
+    branches:
+      - main
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
@@ -19,26 +21,17 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Extract SlimTogether project
-        run: |
-          PROJECT_ZIP="SlimTogether-2.4.11-Crystal-Lotus-Project.zip"
-          test -f "$PROJECT_ZIP" || { echo "Project ZIP not found: $PROJECT_ZIP"; ls -la; exit 1; }
-          mkdir -p project
-          unzip -q "$PROJECT_ZIP" -d project
-          test -f project/settings.gradle || { echo "settings.gradle not found after extraction"; find project -maxdepth 3 -type f | head -80; exit 1; }
-          test -f project/app/build.gradle || { echo "app/build.gradle not found after extraction"; find project -maxdepth 4 -type f | head -100; exit 1; }
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Build debug APK
-        working-directory: project
+      - name: Build APK
         run: gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: SlimTogether-2.4.11-debug
-          path: project/app/build/outputs/apk/debug/app-debug.apk
+          name: SlimTogether-2.4.12-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
