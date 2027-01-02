@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "SlimTogether-2.4.15-Little-Wins-Project.zip"
+      - "SlimTogether-2.4.15-Achievement-Popups-Project.zip"
       - ".github/workflows/android.yml"
 
 permissions:
@@ -28,7 +28,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ARCHIVE="SlimTogether-2.4.15-Little-Wins-Project.zip"
+          ARCHIVE="SlimTogether-2.4.15-Achievement-Popups-Project.zip"
           test -s "$ARCHIVE"
           unzip -t "$ARCHIVE"
           rm -rf project
