@@ -1,11 +1,11 @@
-name: SlimTogether 2.4.14 Android Build
+name: SlimTogether 2.4.15 Android Build
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - "SlimTogether-2.4.14-Visual-Polish-Project.zip"
+      - "SlimTogether-2.4.15-Little-Wins-Project.zip"
       - ".github/workflows/android.yml"
 
 permissions:
@@ -28,7 +28,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ARCHIVE="SlimTogether-2.4.14-Visual-Polish-Project.zip"
+          ARCHIVE="SlimTogether-2.4.15-Little-Wins-Project.zip"
           test -s "$ARCHIVE"
           unzip -t "$ARCHIVE"
           rm -rf project
@@ -68,12 +68,12 @@ jobs:
           APK="project/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           mkdir -p release
-          cp "$APK" release/SlimTogether-2.4.14-debug.apk
+          cp "$APK" release/SlimTogether-2.4.15-debug.apk
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
-          name: SlimTogether-2.4.14-APK
-          path: release/SlimTogether-2.4.14-debug.apk
+          name: SlimTogether-2.4.15-APK
+          path: release/SlimTogether-2.4.15-debug.apk
           if-no-files-found: error
           retention-days: 14
